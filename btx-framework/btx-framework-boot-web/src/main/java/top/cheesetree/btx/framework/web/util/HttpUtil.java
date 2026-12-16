@@ -14,10 +14,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 import top.cheesetree.btx.framework.web.model.dto.FileInfoDTO;
 
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLParameters;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
+import javax.net.ssl.*;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
@@ -29,6 +26,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * @Author: van
@@ -40,6 +38,61 @@ public class HttpUtil {
     private final static int DEF_TIMEOUT = 10000;
     private final static int DEF_CON_TIMEOUT = 5000;
     private final static int DEF_FILE_TIMEOUT = 60000;
+
+    private final static AtomicBoolean TRUST_ALL_SSL_INITIALIZED = new AtomicBoolean(false);
+
+    static {
+        // 适配 CAS client 等直接使用 HttpsURLConnection（走 JVM 默认 SSLSocketFactory）的第三方组件，
+        // 解决证书过期、自签名、主机名不匹配导致的 PKIX path validation failed 异常
+        initTrustAllHttps();
+    }
+
+    /**
+     * 初始化 JVM 全局默认的 TLS 配置：信任所有证书且关闭主机名校验。
+     * <p>
+     * 仅影响使用 JVM 默认 SSLContext / HttpsURLConnection 默认 SSLSocketFactory 的调用方
+     * （例如 org.apereo.cas.client.util.CommonUtils），HttpUtil 自身的请求不受影响。
+     * 初始化操作幂等，可重复调用。注意：这会降低全局 HTTPS 安全性，仅建议在内部系统或测试环境使用。
+     */
+    public static void initTrustAllHttps() {
+        if (!TRUST_ALL_SSL_INITIALIZED.compareAndSet(false, true)) {
+            return;
+        }
+
+        try {
+            SSLContext sslContext = createTrustAllSSLContext();
+            SSLContext.setDefault(sslContext);
+            HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
+            HttpsURLConnection.setDefaultHostnameVerifier((hostname, session) -> true);
+            log.warn("HttpUtil 已初始化全局默认 HTTPS，信任所有证书并关闭主机名校验");
+        } catch (Exception e) {
+            TRUST_ALL_SSL_INITIALIZED.set(false);
+            log.error("HttpUtil 初始化全局默认 HTTPS 失败", e);
+        }
+    }
+
+    private static SSLContext createTrustAllSSLContext() throws NoSuchAlgorithmException, KeyManagementException {
+        TrustManager[] trustAllCerts = new TrustManager[]{
+                new X509TrustManager() {
+                    @Override
+                    public void checkClientTrusted(X509Certificate[] chain, String authType) {
+                    }
+
+                    @Override
+                    public X509Certificate[] getAcceptedIssuers() {
+                        return null;
+                    }
+
+                    @Override
+                    public void checkServerTrusted(X509Certificate[] certs, String authType) {
+                    }
+                }
+        };
+
+        SSLContext sslContext = SSLContext.getInstance("TLS");
+        sslContext.init(null, trustAllCerts, new SecureRandom());
+        return sslContext;
+    }
 
     public static String httpGet(String url, @Deprecated boolean isHttps) {
         return httpGet(url, null, DEF_TIMEOUT, isHttps);
@@ -268,29 +321,11 @@ public class HttpUtil {
 
     private static JdkClientHttpRequestFactory getSSLFactory(int timeout) throws NoSuchAlgorithmException,
             KeyManagementException {
-        TrustManager[] trustAllCerts = new TrustManager[]{
-                new X509TrustManager() {
-                    @Override
-                    public void checkClientTrusted(X509Certificate[] chain, String authType) {
-                    }
+        SSLContext sslContext = createTrustAllSSLContext();
 
-                    @Override
-                    public X509Certificate[] getAcceptedIssuers() {
-                        return null;
-                    }
-
-                    @Override
-                    public void checkServerTrusted(X509Certificate[] certs, String authType) {
-                    }
-                }
-        };
-
-        SSLContext sslContext = SSLContext.getInstance("TLS");
-        sslContext.init(null, trustAllCerts, new SecureRandom());
-
-        // 关闭主机名校验，否则自签名证书报PKIX异常
+        // 关闭主机名校验，否则自签名证书报PKIX异常（空串表示禁用，null 会被 JDK HttpClient 重置为 HTTPS）
         SSLParameters sslParameters = sslContext.getDefaultSSLParameters();
-        sslParameters.setEndpointIdentificationAlgorithm(null);
+        sslParameters.setEndpointIdentificationAlgorithm("");
 
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(timeout))
