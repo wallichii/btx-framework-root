@@ -101,7 +101,7 @@ public class BtxSecurityShiroOperation implements IBtxSecurityOperation {
 
             ret = new CommJSON<>((BtxShiroSecurityAuthUserDTO) SecurityUtils.getSubject().getPrincipals().getPrimaryPrincipal());
         } catch (AuthenticationException e) {
-            log.warn("login error:{}", e);
+            log.warn("login error", e);
             String errmsg = e.getMessage();
             if (JSONValidator.from(errmsg).validate()) {
                 ret = JSON.parseObject(errmsg, CommJSON.class);
