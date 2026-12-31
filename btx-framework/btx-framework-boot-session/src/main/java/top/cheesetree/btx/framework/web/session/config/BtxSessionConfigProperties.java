@@ -22,8 +22,8 @@ public class BtxSessionConfigProperties {
 
     public BtxSessionConfigProperties() {
         namespace = PropertiesUtil.getProperties().getStringProperty("btx.session.namespace", "spring:session");
-        timeout = Duration.parse(PropertiesUtil.getProperties().getStringProperty("sbpc.session.timeout", "PT30M"));
-        saveMode = SaveMode.valueOf(PropertiesUtil.getProperties().getStringProperty("sbpc.session.savemode",
+        timeout = Duration.parse(PropertiesUtil.getProperties().getStringProperty("btx.session.timeout", "PT30M"));
+        saveMode = SaveMode.valueOf(PropertiesUtil.getProperties().getStringProperty("btx.session.savemode",
                 SaveMode.ON_SET_ATTRIBUTE.toString()));
     }
 

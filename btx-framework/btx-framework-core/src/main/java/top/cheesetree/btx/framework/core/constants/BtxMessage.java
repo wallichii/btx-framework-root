@@ -13,7 +13,12 @@ import java.io.Serializable;
 public class BtxMessage implements Serializable {
     public static final BtxMessage SYSTEM_ERROR = new BtxMessage(-1, "系统错误");
     public static final BtxMessage SUCCESS = new BtxMessage(0, "");
-    public static final BtxMessage UNKOWN_ERROR = new BtxMessage(-1, "未知错误");
+    public static final BtxMessage UNKNOWN_ERROR = new BtxMessage(-1, "未知错误");
+    /**
+     * @deprecated 拼写错误，请使用 {@link #UNKNOWN_ERROR}
+     */
+    @Deprecated
+    public static final BtxMessage UNKOWN_ERROR = UNKNOWN_ERROR;
     public static final BtxMessage BUSI_ERROR = new BtxMessage(1, "业务错误");
     public static final BtxMessage VALIDATE_ERROR = new BtxMessage(1, "校验不通过");
     public static final BtxMessage EXCEPTION_ERROR_ERROR = new BtxMessage(-1, "异常编码生成失败");

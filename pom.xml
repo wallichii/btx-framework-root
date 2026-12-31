@@ -17,6 +17,10 @@
 
     <properties>
         <revision>1.4.0-SNAPSHOT</revision>
+        <!-- 框架最低支持/字节码基线版本；产物可向前兼容运行于更高 JDK（如 27/29） -->
+        <java.version>21</java.version>
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <lombok.version>1.18.48</lombok.version>
     </properties>
 
     <name>${project.artifactId}</name>
@@ -76,6 +80,31 @@
     </distributionManagement>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <!-- 统一编译配置：使用 release 以基线 API 编译（可在 JDK 21~29 上构建），
+                     并显式声明 Lombok 注解处理器路径，避免 JDK 23+ 关闭 classpath 隐式注解处理后 Lombok 失效 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <release>${java.version}</release>
+                        <encoding>UTF-8</encoding>
+                        <compilerArgs>
+                            <arg>-parameters</arg>
+                        </compilerArgs>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>

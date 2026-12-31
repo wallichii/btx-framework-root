@@ -15,23 +15,15 @@
 
     <properties>
         <nacos.client.version>3.2.2</nacos.client.version>
-        <nacos.spring.context.version>2.1.1</nacos.spring.context.version>
+        <nacos.spring.context.version>3.0.0-SNAPSHOT</nacos.spring.context.version>
         <mockito.version>5.23.0</mockito.version>
     </properties>
 
-    <repositories>
-        <repository>
-            <id>maven-central</id>
-            <url>https://repo1.maven.org/maven2/</url>
-        </repository>
-    </repositories>
-
     <dependencies>
-        <!-- Nacos Client -->
         <dependency>
             <groupId>com.alibaba.nacos</groupId>
-            <artifactId>nacos-client</artifactId>
-            <version>${nacos.client.version}</version>
+            <artifactId>nacos-spring-context</artifactId>
+            <version>${nacos.spring.context.version}</version>
             <scope>compile</scope>
         </dependency>
 
@@ -60,7 +52,7 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>33.4.0-jre</version>
+            <version>33.8.0-jre</version>
             <scope>compile</scope>
         </dependency>
 

@@ -38,6 +38,8 @@ import static top.cheesetree.btx.framework.security.shiro.constants.BtxSecurityS
 
 @Slf4j
 public class BtxSecurityJwtAuthorizingRealm extends AuthorizingRealm {
+    private static final Set<String> SM_ALGORITHMS = Set.of("SM2", "SM3", "SM4");
+
     @Autowired
     @Lazy
     IBtxSecurityPermissionService<? extends BtxShiroSecurityMenuDTO, ? extends BtxShiroSecurityFuncDTO, ?
@@ -122,7 +124,7 @@ public class BtxSecurityJwtAuthorizingRealm extends AuthorizingRealm {
                     JWT jwt = JWT.of(jwtToken.getJwt());
                     jwt.setKey(btxShiroJwtProperties.getSecretKey().getBytes(StandardCharsets.UTF_8));
 
-                    if ("SM2,SM3,SM4".contains(jwt.getAlgorithm())) {
+                    if (jwt.getAlgorithm() != null && SM_ALGORITHMS.contains(jwt.getAlgorithm())) {
                         //国密使用自定义 signer
                         jwt.setSigner(jwt.getSigner());
                     }

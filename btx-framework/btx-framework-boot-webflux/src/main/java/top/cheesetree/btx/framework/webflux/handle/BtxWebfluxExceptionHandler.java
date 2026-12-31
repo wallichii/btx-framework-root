@@ -63,7 +63,7 @@ public class BtxWebfluxExceptionHandler implements ErrorWebExceptionHandler {
 
             log.error("系统异常:[{},{}]", "", err.getMessage(), ex);
         } else {
-            ret = new CommJSON<>(BtxMessage.UNKOWN_ERROR);
+            ret = new CommJSON<>(BtxMessage.UNKNOWN_ERROR);
             String reqid = UUID.randomUUID().toString();
             ret.setMsg(String.format("%s:%s", ret.getMsg(), reqid));
             log.error("系统异常[{}]", reqid, ex);

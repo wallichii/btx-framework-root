@@ -23,12 +23,12 @@ public class RedisShiroCache<K, V> implements Cache<K, V> {
     private String prefix;
     private int expire;
 
-    private static DefaultRedisScript<Object> getdelLua;
+    private static DefaultRedisScript<Object> getDeleteLuaScript;
 
     static {
-        getdelLua = new DefaultRedisScript<>();
-        getdelLua.setResultType(Object.class);
-        getdelLua.setScriptText("local current = redis.call('get', KEYS[1]);\n" +
+        getDeleteLuaScript = new DefaultRedisScript<>();
+        getDeleteLuaScript.setResultType(Object.class);
+        getDeleteLuaScript.setScriptText("local current = redis.call('get', KEYS[1]);\n" +
                 "if (current) then\n" +
                 "    redis.call('del', KEYS[1]);\n" +
                 "end\n" +
@@ -58,7 +58,7 @@ public class RedisShiroCache<K, V> implements Cache<K, V> {
     @Override
     public V remove(K k) throws CacheException {
         String key = getRealKey(k.toString());
-        Object r = this.redisTemplate.execute(getdelLua, new ArrayList<String>() {{
+        Object r = this.redisTemplate.execute(getDeleteLuaScript, new ArrayList<String>() {{
             add(key);
         }});
         return r == null ? null : (V) r;
@@ -80,11 +80,12 @@ public class RedisShiroCache<K, V> implements Cache<K, V> {
             @Override
             public Set<K> doInRedis(RedisConnection connection) {
                 Set<K> keys = new HashSet<K>();
-                //可以找到对应名字的所有key
-                Cursor<byte[]> scan = connection.scan(ScanOptions.scanOptions().match(prefix + "*").build());
-                while (scan.hasNext()) {
-                    String key = new String(scan.next(), Charset.defaultCharset());
-                    keys.add((K) key);
+                //可以找到对应名字的所有key；Cursor 需关闭以避免连接泄漏
+                try (Cursor<byte[]> scan = connection.scan(ScanOptions.scanOptions().match(prefix + "*").build())) {
+                    while (scan.hasNext()) {
+                        String key = new String(scan.next(), Charset.defaultCharset());
+                        keys.add((K) key);
+                    }
                 }
                 return keys;
             }

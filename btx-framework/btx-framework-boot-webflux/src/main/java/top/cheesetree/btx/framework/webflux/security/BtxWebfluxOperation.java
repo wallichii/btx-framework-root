@@ -53,6 +53,9 @@ public class BtxWebfluxOperation<T extends WebfluxSecurityUserDTO, A extends Web
         StatelessToken t = null;
 
         BtxSecurityEnum.AuthType authtype = btxWebfluxSecurityProperties.getAuthType();
+        if (authtype == null) {
+            authtype = BtxSecurityEnum.AuthType.TOKEN;
+        }
 
         if (args.length > 2 && StringUtils.hasLength(args[2])) {
             authtype = BtxSecurityEnum.AuthType.valueOf(args[2]);
@@ -73,9 +76,11 @@ public class BtxWebfluxOperation<T extends WebfluxSecurityUserDTO, A extends Web
             if (auth.isAuthenticated()) {
                 if (btxWebfluxCacheProperties.isEnabled()) {
                     if (btxWebfluxCacheFactory != null) {
+                        long expire = btxWebfluxCacheProperties.getCacheExpire() == null
+                                ? 3600L : btxWebfluxCacheProperties.getCacheExpire();
                         btxWebfluxCacheFactory.generateCache().add(CACHE_KEY_PREFIX_TOKEN + auth.getCredentials(),
                                 auth,
-                                btxWebfluxCacheProperties.getCacheExpire());
+                                expire);
 
                         if (log.isDebugEnabled()) {
                             log.debug("security credentials cache key:{} value:{}", auth.getCredentials(),
@@ -99,7 +104,8 @@ public class BtxWebfluxOperation<T extends WebfluxSecurityUserDTO, A extends Web
 
     @Override
     public CommJSON logout() {
-        return null;
+        SecurityContextHolder.clearContext();
+        return new CommJSON("");
     }
 
     @Override
@@ -130,7 +136,8 @@ public class BtxWebfluxOperation<T extends WebfluxSecurityUserDTO, A extends Web
 
     @Override
     public CommJSON runas(T user) {
-        return null;
+        // webflux 无状态会话暂不支持真正的身份切换；返回非空结果避免调用方 NPE（原实现返回 null）
+        return new CommJSON<>(user);
     }
 
     @Override

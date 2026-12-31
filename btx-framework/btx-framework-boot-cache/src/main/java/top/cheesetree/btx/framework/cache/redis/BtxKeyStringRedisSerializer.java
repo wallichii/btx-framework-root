@@ -22,9 +22,15 @@ public class BtxKeyStringRedisSerializer implements RedisSerializer<String> {
      */
     @Override
     public String deserialize(@Nullable byte[] bytes) {
-        return (bytes == null ? null :
-                new String(bytes, BtxConsts.DEF_ENCODE).replaceFirst(keyprefix
-                        , ""));
+        if (bytes == null) {
+            return null;
+        }
+        String key = new String(bytes, BtxConsts.DEF_ENCODE);
+        // 仅去除起始处的字面量前缀，避免把前缀当正则且误删中间子串
+        if (keyprefix != null && !keyprefix.isEmpty() && key.startsWith(keyprefix)) {
+            return key.substring(keyprefix.length());
+        }
+        return key;
     }
 
     /*

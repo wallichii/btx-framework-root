@@ -87,7 +87,9 @@ public class BtxWebMvcConfiguration implements WebMvcConfigurer {
             converters.add(fastConverter);
         }
 
-        JSONFactory.getDefaultObjectWriterProvider().setNamingStrategy(PropertyNamingStrategy.CamelCase1x);
+        if (btxWebProperties.isGlobalCamelCaseNaming()) {
+            JSONFactory.getDefaultObjectWriterProvider().setNamingStrategy(PropertyNamingStrategy.CamelCase1x);
+        }
 
     }
 

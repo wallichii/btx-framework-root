@@ -49,7 +49,10 @@ public class BtxFastJsonRedisSerializer<T extends Object> implements RedisSerial
 
     @Override
     public Class<?> getTargetType() {
-        return classType.getClass();
+        if (classType instanceof Class<?> clazz) {
+            return clazz;
+        }
+        return Object.class;
     }
 
     @Override

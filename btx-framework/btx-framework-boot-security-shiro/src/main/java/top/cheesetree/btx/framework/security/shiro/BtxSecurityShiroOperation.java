@@ -56,22 +56,16 @@ public class BtxSecurityShiroOperation<T extends BtxShiroSecurityUserDTO, A exte
             case JWT:
                 if (args.length > 1) {
                     t = new JwtToken(args[0], args[1]);
-                } else {
-
                 }
                 break;
             case CAS:
                 if (args.length > 0) {
                     t = new CasToken(null, args[0]);
-                } else {
-
                 }
                 break;
             case EXT_TOKEN:
                 if (args.length > 0) {
                     t = new StatelessToken(args[0]);
-                } else {
-
                 }
                 break;
             case TOKEN:
@@ -79,10 +73,13 @@ public class BtxSecurityShiroOperation<T extends BtxShiroSecurityUserDTO, A exte
             default:
                 if (args.length > 1) {
                     t = new StatelessToken(args[0], args[1]);
-                } else {
-
                 }
                 break;
+        }
+
+        if (t == null) {
+            log.warn("login skipped, authType=[{}] insufficient args=[{}]", authtype, args == null ? 0 : args.length);
+            return new CommJSON<>(BtxSecurityMessage.SECURIT_LOGIN_ERROR.getCode(), "登录参数不足");
         }
 
         try {
@@ -144,6 +141,7 @@ public class BtxSecurityShiroOperation<T extends BtxShiroSecurityUserDTO, A exte
                 break;
             case JWT:
                 tk = new JwtToken(((AuthTokenInfo) au.getAuthinfo()).getAccessToken());
+                break;
             case EXT_TOKEN:
             case TOKEN:
             case SESSION:

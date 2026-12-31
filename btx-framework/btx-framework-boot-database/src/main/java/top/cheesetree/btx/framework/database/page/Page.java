@@ -24,7 +24,4 @@ public class Page implements ValueObject {
      * 当前页码
      */
     private long pageIndex = 0;
-
-    public Page(long pageSize, long pageIndex, String sortField, String sortOrder) {
-    }
 }

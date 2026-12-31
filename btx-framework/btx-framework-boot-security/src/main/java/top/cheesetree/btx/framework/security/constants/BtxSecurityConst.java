@@ -10,6 +10,12 @@ import top.cheesetree.btx.framework.core.constants.BtxConsts;
 public interface BtxSecurityConst extends BtxConsts {
     String AUTHORIZATION_KEY = "Authorization";
 
-    String COOIKE_NAME = "BtxCookie";
+    String COOKIE_NAME = "BtxCookie";
+
+    /**
+     * @deprecated 拼写错误，请使用 {@link #COOKIE_NAME}
+     */
+    @Deprecated
+    String COOIKE_NAME = COOKIE_NAME;
 
 }

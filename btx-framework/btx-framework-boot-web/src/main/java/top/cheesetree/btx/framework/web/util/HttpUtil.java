@@ -13,6 +13,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
+import top.cheesetree.btx.framework.core.http.TlsMode;
 import top.cheesetree.btx.framework.web.model.dto.FileInfoDTO;
 
 import javax.net.ssl.SSLContext;
@@ -40,45 +41,74 @@ public class HttpUtil {
     private final static int DEF_CON_TIMEOUT = 5000;
     private final static int DEF_FILE_TIMEOUT = 60000;
 
-    public static String httpGet(String url, @Deprecated boolean isHttps) {
-        return httpGet(url, null, DEF_TIMEOUT, isHttps);
+    public static String httpGet(String url) {
+        return httpGet(url, null, DEF_TIMEOUT);
     }
 
-    public static String httpGet(String url, int to, @Deprecated boolean isHttps) {
-        return httpGet(url, null, to, isHttps);
+    public static String httpGet(String url, TlsMode tlsMode) {
+        return httpGet(url, null, DEF_TIMEOUT, tlsMode);
     }
 
-    public static String httpGet(String url, HashMap<String, String> headers, @Deprecated boolean isHttps) {
-        return httpGet(url, headers, DEF_TIMEOUT, isHttps);
+    public static String httpGet(String url, int to) {
+        return httpGet(url, null, to);
+    }
+
+    public static String httpGet(String url, int to, TlsMode tlsMode) {
+        return httpGet(url, null, to, tlsMode);
+    }
+
+    public static String httpGet(String url, HashMap<String, String> headers) {
+        return httpGet(url, headers, DEF_TIMEOUT);
+    }
+
+    public static String httpGet(String url, HashMap<String, String> headers, TlsMode tlsMode) {
+        return httpGet(url, headers, DEF_TIMEOUT, tlsMode);
     }
 
 
-    public static String httpPostJson(String url, String pa, @Deprecated boolean isHttps) {
-        return httpPostJson(url, pa, DEF_TIMEOUT, isHttps);
+    public static String httpPostJson(String url, String pa) {
+        return httpPostJson(url, pa, DEF_TIMEOUT);
     }
 
-    public static String httpPostJson(String url, HashMap<String, String> headers, String pa,
-                                      @Deprecated boolean isHttps) {
-        return httpPost(url, pa, headers, DEF_TIMEOUT, isHttps);
+    public static String httpPostJson(String url, String pa, TlsMode tlsMode) {
+        return httpPostJson(url, pa, DEF_TIMEOUT, tlsMode);
     }
 
-    public static String httpPostJson(String url, HashMap<String, String> headers, String pa, int to,
-                                      @Deprecated boolean isHttps) {
-        return httpPost(url, pa, headers, to, isHttps);
+    public static String httpPostJson(String url, HashMap<String, String> headers, String pa) {
+        return httpPost(url, pa, headers, DEF_TIMEOUT);
     }
 
-    public static String httpPostJson(String url, String pa, int to, @Deprecated boolean isHttps) {
+    public static String httpPostJson(String url, HashMap<String, String> headers, String pa, int to) {
+        return httpPost(url, pa, headers, to);
+    }
+
+    public static String httpPostJson(String url, HashMap<String, String> headers, String pa, int to, TlsMode tlsMode) {
+        return httpPost(url, pa, headers, to, tlsMode);
+    }
+
+    public static String httpPostJson(String url, String pa, int to) {
         HashMap<String, String> headers = new HashMap<String, String>();
         headers.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
 
-        return httpPost(url, pa, headers, to, isHttps);
+        return httpPost(url, pa, headers, to);
     }
 
-    public static String httpAjaxPost(String url, HashMap<String, String> pa, @Deprecated boolean isHttps) {
-        return httpAjaxPost(url, pa, DEF_TIMEOUT, isHttps);
+    public static String httpPostJson(String url, String pa, int to, TlsMode tlsMode) {
+        HashMap<String, String> headers = new HashMap<String, String>();
+        headers.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+
+        return httpPost(url, pa, headers, to, tlsMode);
     }
 
-    public static String httpAjaxPost(String url, HashMap<String, String> pa, int to, @Deprecated boolean isHttps) {
+    public static String httpAjaxPost(String url, HashMap<String, String> pa) {
+        return httpAjaxPost(url, pa, DEF_TIMEOUT);
+    }
+
+    public static String httpAjaxPost(String url, HashMap<String, String> pa, int to) {
+        return httpAjaxPost(url, pa, to, TlsMode.VERIFY);
+    }
+
+    public static String httpAjaxPost(String url, HashMap<String, String> pa, int to, TlsMode tlsMode) {
         HashMap<String, String> headers = new HashMap<String, String>();
         headers.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
 
@@ -90,22 +120,24 @@ public class HttpUtil {
             }
         }
 
-        return httpPost(url, param, headers, to, isHttps);
+        return httpPost(url, param, headers, to, tlsMode);
     }
 
-    public static String httpUploadFile(String url, FileInfoDTO info,
-                                        @Deprecated boolean isHttps) {
-        return httpUploadFile(url, info, null, DEF_FILE_TIMEOUT, isHttps);
+    public static String httpUploadFile(String url, FileInfoDTO info) {
+        return httpUploadFile(url, info, null, DEF_FILE_TIMEOUT);
     }
 
-    public static String httpUploadFile(String url, FileInfoDTO info, HashMap<String, String> headers,
-                                        @Deprecated boolean isHttps) {
-        return httpUploadFile(url, info, headers, DEF_FILE_TIMEOUT, isHttps);
+    public static String httpUploadFile(String url, FileInfoDTO info, HashMap<String, String> headers) {
+        return httpUploadFile(url, info, headers, DEF_FILE_TIMEOUT);
 
+    }
+
+    public static String httpUploadFile(String url, FileInfoDTO info, HashMap<String, String> headers, int to) {
+        return httpUploadFile(url, info, headers, to, TlsMode.VERIFY);
     }
 
     public static String httpUploadFile(String url, FileInfoDTO info, HashMap<String, String> headers, int to,
-                                        @Deprecated boolean isHttps) {
+                                        TlsMode tlsMode) {
         String ret = "";
 
         if (info == null) {
@@ -132,7 +164,7 @@ public class HttpUtil {
 
         MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
         body.add(filekey, fileEntity);
-        RestTemplate restTemplate = geRestTemplate(url.startsWith("https"), to);
+        RestTemplate restTemplate = getRestTemplate(url, to, tlsMode);
         HttpHeaders header = new HttpHeaders();
 
         for (Map.Entry<String, String> entry : headers.entrySet()) {
@@ -150,10 +182,13 @@ public class HttpUtil {
         return ret;
     }
 
-    public static String httpGet(String url, HashMap<String, String> headers, int to, @Deprecated boolean isHttps
-    ) {
+    public static String httpGet(String url, HashMap<String, String> headers, int to) {
+        return httpGet(url, headers, to, TlsMode.VERIFY);
+    }
+
+    public static String httpGet(String url, HashMap<String, String> headers, int to, TlsMode tlsMode) {
         String ret = "";
-        RestClient restClient = getRestClient(url.startsWith("https"), to);
+        RestClient restClient = getRestClient(url, to, tlsMode);
         HttpHeaders header = new HttpHeaders();
 
         if (headers != null) {
@@ -174,48 +209,60 @@ public class HttpUtil {
         return ret;
     }
 
-    public static <T> String httpPost(String url, T params, HashMap<String, String> headers, int to,
-                                      @Deprecated boolean isHttps
-    ) {
-        return httpRequest(url, params, headers, to, isHttps, HttpMethod.POST);
+    public static <T> String httpPost(String url, T params, HashMap<String, String> headers, int to) {
+        return httpRequest(url, params, headers, to, TlsMode.VERIFY, HttpMethod.POST);
+    }
+
+    public static <T> String httpPost(String url, T params, HashMap<String, String> headers, int to, TlsMode tlsMode) {
+        return httpRequest(url, params, headers, to, tlsMode, HttpMethod.POST);
     }
 
 
-    public static <T> String httpPut(String url, HashMap<String, String> headers, T params,
-                                     @Deprecated boolean isHttps) {
-        return httpRequest(url, params, headers, DEF_FILE_TIMEOUT, isHttps, HttpMethod.PUT);
+    public static <T> String httpPut(String url, HashMap<String, String> headers, T params) {
+        return httpRequest(url, params, headers, DEF_FILE_TIMEOUT, TlsMode.VERIFY, HttpMethod.PUT);
     }
 
-    public static <T> String httpPut(String url, T params, HashMap<String, String> headers, int to,
-                                     @Deprecated boolean isHttps) {
-        return httpRequest(url, params, headers, to, isHttps, HttpMethod.PUT);
+    public static <T> String httpPut(String url, T params, HashMap<String, String> headers, int to) {
+        return httpRequest(url, params, headers, to, TlsMode.VERIFY, HttpMethod.PUT);
     }
 
-    public static <T> String httpDel(String url, HashMap<String, String> headers, T params,
-                                     @Deprecated boolean isHttps) {
-        return httpRequest(url, params, headers, DEF_FILE_TIMEOUT, isHttps, HttpMethod.DELETE);
+    public static <T> String httpPut(String url, T params, HashMap<String, String> headers, int to, TlsMode tlsMode) {
+        return httpRequest(url, params, headers, to, tlsMode, HttpMethod.PUT);
     }
 
-    public static <T> String httpDel(String url, T params, HashMap<String, String> headers, int to,
-                                     @Deprecated boolean isHttps) {
-        return httpRequest(url, params, headers, to, isHttps, HttpMethod.DELETE);
+    public static <T> String httpDel(String url, HashMap<String, String> headers, T params) {
+        return httpRequest(url, params, headers, DEF_FILE_TIMEOUT, TlsMode.VERIFY, HttpMethod.DELETE);
     }
 
-    public static <T> String httpPatch(String url, HashMap<String, String> headers, T params,
-                                       @Deprecated boolean isHttps) {
-        return httpPatch(url, headers, params, DEF_FILE_TIMEOUT, isHttps);
+    public static <T> String httpDel(String url, T params, HashMap<String, String> headers, int to) {
+        return httpRequest(url, params, headers, to, TlsMode.VERIFY, HttpMethod.DELETE);
     }
 
-    public static <T> String httpPatch(String url, HashMap<String, String> headers, T params, int to,
-                                       @Deprecated boolean isHttps) {
-        return httpRequest(url, params, headers, to, isHttps, HttpMethod.PATCH);
+    public static <T> String httpDel(String url, T params, HashMap<String, String> headers, int to, TlsMode tlsMode) {
+        return httpRequest(url, params, headers, to, tlsMode, HttpMethod.DELETE);
+    }
+
+    public static <T> String httpPatch(String url, HashMap<String, String> headers, T params) {
+        return httpPatch(url, headers, params, DEF_FILE_TIMEOUT);
+    }
+
+    public static <T> String httpPatch(String url, HashMap<String, String> headers, T params, int to) {
+        return httpRequest(url, params, headers, to, TlsMode.VERIFY, HttpMethod.PATCH);
+    }
+
+    public static <T> String httpPatch(String url, HashMap<String, String> headers, T params, int to, TlsMode tlsMode) {
+        return httpRequest(url, params, headers, to, tlsMode, HttpMethod.PATCH);
     }
 
     public static <T> String httpRequest(String url, T params, HashMap<String, String> headers, int to,
-                                         @Deprecated boolean isHttps,
                                          HttpMethod method) {
+        return httpRequest(url, params, headers, to, TlsMode.VERIFY, method);
+    }
+
+    public static <T> String httpRequest(String url, T params, HashMap<String, String> headers, int to,
+                                         TlsMode tlsMode, HttpMethod method) {
         String ret = "";
-        RestClient restClient = getRestClient(url.startsWith("https"), to);
+        RestClient restClient = getRestClient(url, to, tlsMode);
         HttpHeaders header = new HttpHeaders();
 
         if (headers != null) {
@@ -241,7 +288,12 @@ public class HttpUtil {
         return ret;
     }
 
-    public static RestClient getRestClient(boolean isHttps, int timeout) {
+    public static RestClient getRestClient(String url, int timeout) {
+        return getRestClient(url, timeout, TlsMode.VERIFY);
+    }
+
+    public static RestClient getRestClient(String url, int timeout, TlsMode tlsMode) {
+        boolean isHttps = url != null && url.startsWith("https");
         RestClient restClient;
 
         List<HttpMessageConverter<?>> converters = new ArrayList<>();
@@ -250,13 +302,13 @@ public class HttpUtil {
         if (isHttps) {
             try {
                 restClient =
-                        RestClient.builder().requestFactory(getSSLFactory(timeout)).messageConverters(converters).build();
+                        RestClient.builder().requestFactory(getSSLFactory(timeout, tlsMode)).messageConverters(converters).build();
             } catch (KeyManagementException | NoSuchAlgorithmException e) {
                 throw new RuntimeException(e);
             }
         } else {
             JdkClientHttpRequestFactory hrf = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(timeout)) // 连接超时：5秒
+                    .connectTimeout(Duration.ofMillis(timeout))
                     .build());
             hrf.setReadTimeout(timeout);
             restClient = RestClient.builder().requestFactory(hrf).messageConverters(converters).build();
@@ -265,44 +317,53 @@ public class HttpUtil {
         return restClient;
     }
 
-    private static JdkClientHttpRequestFactory getSSLFactory(int timeout) throws NoSuchAlgorithmException,
+    private static JdkClientHttpRequestFactory getSSLFactory(int timeout, TlsMode tlsMode) throws NoSuchAlgorithmException,
             KeyManagementException {
 
-        SSLContext sslContext = SSLContext.getInstance("TLS");
-        sslContext.init(
-                null,
-                new TrustManager[]{new X509TrustManager() { // 自定义信任管理器
-                    @Override
-                    public void checkClientTrusted(X509Certificate[] chain, String authType) {
+        HttpClient.Builder builder = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(timeout));
 
-                    }
+        // 仅当显式选择 INSECURE 时才跳过证书校验；默认 VERIFY 使用 JDK 标准信任库校验
+        if (tlsMode == TlsMode.INSECURE) {
+            log.warn("TLS 证书校验已针对该请求关闭（信任所有证书）");
+            SSLContext sslContext = SSLContext.getInstance("TLS");
+            sslContext.init(
+                    null,
+                    new TrustManager[]{new X509TrustManager() { // 自定义信任管理器（不校验证书）
+                        @Override
+                        public void checkClientTrusted(X509Certificate[] chain, String authType) {
 
-                    @Override
-                    public X509Certificate[] getAcceptedIssuers() {
-                        return null;
-                    }
+                        }
 
-                    @Override
-                    public void checkServerTrusted(X509Certificate[] certs, String authType) {
-                    }
-                }},
-                java.security.SecureRandom.getInstanceStrong()
-        );
+                        @Override
+                        public X509Certificate[] getAcceptedIssuers() {
+                            return null;
+                        }
 
-        JdkClientHttpRequestFactory hcr = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(timeout)) // 连接超时：5秒
-                .sslContext(sslContext) // 关联自定义 SSL 上下文（可选）
-                .build());
-        hcr.setReadTimeout(Duration.ofSeconds(timeout));
+                        @Override
+                        public void checkServerTrusted(X509Certificate[] certs, String authType) {
+                        }
+                    }},
+                    java.security.SecureRandom.getInstanceStrong()
+            );
+            builder.sslContext(sslContext);
+        }
+
+        JdkClientHttpRequestFactory hcr = new JdkClientHttpRequestFactory(builder.build());
+        hcr.setReadTimeout(Duration.ofMillis(timeout));
 
         return hcr;
     }
 
-    public static RestTemplate geRestTemplate(boolean isHttps, int timeout) {
+    public static RestTemplate getRestTemplate(String url, int timeout) {
+        return getRestTemplate(url, timeout, TlsMode.VERIFY);
+    }
+
+    public static RestTemplate getRestTemplate(String url, int timeout, TlsMode tlsMode) {
+        boolean isHttps = url != null && url.startsWith("https");
         RestTemplate restTemplate;
         if (isHttps) {
             try {
-                restTemplate = new RestTemplate(getSSLFactory(timeout));
+                restTemplate = new RestTemplate(getSSLFactory(timeout, tlsMode));
             } catch (KeyManagementException | NoSuchAlgorithmException e) {
                 throw new RuntimeException(e);
             }
@@ -320,6 +381,14 @@ public class HttpUtil {
         });
 
         return restTemplate;
+    }
+
+    /**
+     * @deprecated 拼写错误，请使用 {@link #getRestTemplate(String, int)}
+     */
+    @Deprecated
+    public static RestTemplate geRestTemplate(String url, int timeout) {
+        return getRestTemplate(url, timeout);
     }
 
 }
